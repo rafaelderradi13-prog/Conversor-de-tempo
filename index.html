@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Tempo</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --primary-color: #2563eb;
+      --text-color: #1e293b;
+      --border-color: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .converter-card {
+      background-color: var(--card-bg);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      text-align: center;
+      color: var(--primary-color);
+    }
+
+    .group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary-color);
+    }
+
+    .result-box {
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 15px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .result-title {
+      font-size: 0.85rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-top: 5px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="converter-card">
+    <h1>Conversor de Tempo</h1>
+
+    <div class="group">
+      <label for="valor">Quantidade de tempo:</label>
+      <input type="number" id="valor" placeholder="Digite um valor..." value="1" min="0" step="any">
+    </div>
+
+    <div class="group">
+      <label for="unidadeOrigem">De:</label>
+      <select id="unidadeOrigem">
+        <option value="segundos">Segundos</option>
+        <option value="minutos">Minutos</option>
+        <option value="horas" selected>Horas</option>
+        <option value="dias">Dias</option>
+        <option value="semanas">Semanas</option>
+        <option value="anos">Anos</option>
+        <option value="decadas">Décadas</option>
+        <option value="milenios">Milênios</option>
+      </select>
+    </div>
+
+    <div class="group">
+      <label for="unidadeDestino">Para:</label>
+      <select id="unidadeDestino">
+        <option value="segundos">Segundos</option>
+        <option value="minutos" selected>Minutos</option>
+        <option value="horas">Horas</option>
+        <option value="dias">Dias</option>
+        <option value="semanas">Semanas</option>
+        <option value="anos">Anos</option>
+        <option value="decadas">Décadas</option>
+        <option value="milenios">Milênios</option>
+      </select>
+    </div>
+
+    <div class="result-box">
+      <div class="result-title">Resultado da Conversão</div>
+      <div class="result-value" id="resultado">60 Minutos</div>
+    </div>
+  </div>
+
+  <script>
+    // Fatores de conversão relativos ao Segundo (1 segundo = valor em segundos)
+    const fatoresEmSegundos = {
+      segundos: 1,
+      minutos: 60,
+      horas: 3600,
+      dias: 86400,
+      semanas: 604800,
+      anos: 31536000,      // Considerando ano padrão de 365 dias
+      decadas: 315360000,  // 10 anos
+      milenios: 31536000000 // 1000 anos
+    };
+
+    const valorInput = document.getElementById('valor');
+    const unidadeOrigemSelect = document.getElementById('unidadeOrigem');
+    const unidadeDestinoSelect = document.getElementById('unidadeDestino');
+    const resultadoDiv = document.getElementById('resultado');
+
+    function converterTempo() {
+      const valor = parseFloat(valorInput.value);
+      
+      if (isNaN(valor)) {
+        resultadoDiv.textContent = '---';
+        return;
+      }
+
+      const de = unidadeOrigemSelect.value;
+      const para = unidadeDestinoSelect.value;
+
+      // Converte a origem para segundos e depois para a unidade de destino
+      const valorEmSegundos = valor * fatoresEmSegundos[de];
+      const resultadoFinal = valorEmSegundos / fatoresEmSegundos[para];
+
+      // Formatação para exibir números muito grandes/pequenos de forma legível
+      const textoFormatado = resultadoFinal.toLocaleString('pt-BR', { 
+        maximumFractionDigits: 6 
+      });
+
+      const nomeUnidadeDestino = unidadeDestinoSelect.options[unidadeDestinoSelect.selectedIndex].text;
+      
+      resultadoDiv.textContent = `${textoFormatado} ${nomeUnidadeDestino}`;
+    }
+
+    // Eventos para calcular automaticamente ao alterar qualquer campo
+    valorInput.addEventListener('input', converterTempo);
+    unidadeOrigemSelect.addEventListener('change', converterTempo);
+    unidadeDestinoSelect.addEventListener('change', converterTempo);
+
+    // Executa a conversão inicial ao carregar a página
+    converterTempo();
+  </script>
+
+</body>
+</html>
